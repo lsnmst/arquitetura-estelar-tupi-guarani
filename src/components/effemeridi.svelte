@@ -4,6 +4,16 @@
     import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
     import { constellations } from "../constellation";
     import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+    import {
+        raDecToAltAz as altAz,
+        altAzToXYZ,
+        hmsToHours,
+        dmsToDeg,
+        siteTime,
+        parseDMY,
+        formatSiteTime,
+        sunAltAz,
+    } from "../lib/astro.js";
 
     let container;
     let tooltip;
@@ -99,75 +109,29 @@
         group.add(mesh);
     }
 
-    function raDecToAltAz(raStr, decStr, lat, lon, date = new Date()) {
-        const toRad = (deg) => (deg * Math.PI) / 180;
+    const MIN_ALT = 20; // gradi (prima 0.35 rad)
 
-        const raParts = raStr.split(":").map(Number);
-        const ra = (raParts[0] + raParts[1] / 60 + raParts[2] / 3600) * 15;
-
-        const decParts = decStr.split(":").map(Number);
-        const dec =
-            Math.sign(decParts[0]) *
-            (Math.abs(decParts[0]) + decParts[1] / 60 + decParts[2] / 3600);
-
-        const jd = date.getTime() / 86400000 + 2440587.5;
-        const d = jd - 2451545.0;
-        const gmst = 18.697374558 + 24.06570982441908 * d;
-        const gmstDeg = (gmst % 24) * 15;
-
-        let ha = gmstDeg + lon - ra;
-        ha = ((ha + 360) % 360) * (Math.PI / 180);
-
-        const decRad = toRad(dec);
-        const latRad = toRad(lat);
-
-        const alt = Math.asin(
-            Math.sin(decRad) * Math.sin(latRad) +
-                Math.cos(decRad) * Math.cos(latRad) * Math.cos(ha),
-        );
-        const az = Math.atan2(
-            -Math.sin(ha),
-            Math.tan(decRad) * Math.cos(latRad) -
-                Math.sin(latRad) * Math.cos(ha),
-        );
-
-        return { alt, az };
+    function starAltAz(star, date) {
+        return altAz(hmsToHours(star.RA), dmsToDeg(star.Dec), date);
     }
 
-    function parseItalianDate(dateStr) {
-        const [day, month, year] = dateStr.split("/");
-        return new Date(year, month - 1, day, 21, 0, 0);
-    }
-
-    function getVisibleTime(ra, dec, lat, lon, date) {
+    function getConstellationVisibleTime(constellation) {
+        const [d, m, y] = constellation.date.split("/").map(Number);
+        let best = null,
+            bestMin = -Infinity;
         for (let h = 18; h <= 30; h++) {
-            const dt = new Date(
-                date.getFullYear(),
-                date.getMonth(),
-                date.getDate(),
-                h % 24,
+            const dt = siteTime(y, m, d, h);
+            if (sunAltAz(dt).alt > -12) continue;
+            const minAlt = Math.min(
+                ...constellation.stars.map((s) => starAltAz(s, dt).alt),
             );
-            const { alt } = raDecToAltAz(ra, dec, lat, lon, dt);
-            if (alt > 0.35) return dt;
+            if (minAlt > MIN_ALT) return dt;
+            if (minAlt > bestMin) {
+                bestMin = minAlt;
+                best = dt;
+            }
         }
-        return date;
-    }
-
-    function getConstellationVisibleTime(constellation, lat, lon, date) {
-        for (let h = 18; h <= 30; h++) {
-            const dt = new Date(
-                date.getFullYear(),
-                date.getMonth(),
-                date.getDate(),
-                h % 24,
-            );
-            const allAbove = constellation.stars.every((star) => {
-                const { alt } = raDecToAltAz(star.RA, star.Dec, lat, lon, dt);
-                return alt > 0.35;
-            });
-            if (allAbove) return dt;
-        }
-        return parseItalianDate(constellation.date);
+        return best ?? parseDMY(constellation.date);
     }
 
     function orientSkyToStar(starMesh) {
@@ -328,30 +292,16 @@
                 0xffffff;
             const group = new THREE.Group();
 
-            const ritualDate = parseItalianDate(constellation.date);
-            const visibleDate = getConstellationVisibleTime(
-                constellation,
-                observerLat,
-                observerLon,
-                ritualDate,
-            );
+            const visibleDate = getConstellationVisibleTime(constellation);
 
             constellation.stars.forEach((star) => {
                 const mesh = new THREE.Mesh(
                     new THREE.SphereGeometry(0.5, 8, 8),
                     new THREE.MeshBasicMaterial({ color }),
                 );
-                const { alt, az } = raDecToAltAz(
-                    star.RA,
-                    star.Dec,
-                    observerLat,
-                    observerLon,
-                    visibleDate,
-                );
 
-                const x = r * Math.cos(alt) * Math.sin(az);
-                const y = r * Math.sin(alt);
-                const z = r * Math.cos(alt) * Math.cos(az);
+                const { alt, az } = starAltAz(star, visibleDate);
+                const { x, y, z } = altAzToXYZ(alt, az, r);
                 mesh.position.set(x, y, z);
 
                 mesh.userData = {
@@ -428,7 +378,7 @@
           <strong>${data.constellation}</strong><br>
           Estrela: ${data.starName}<br>
           Data: ${data.date}<br>
-          Hora: ${data.visibleDate.getHours().toString().padStart(2, "0")}:${data.visibleDate.getMinutes().toString().padStart(2, "0")}<br>
+          Hora: ${formatSiteTime(data.visibleDate)} (UTC−3)<br>
           RA: ${data.RA}<br>
           Dec: ${data.Dec}<br>
         `;

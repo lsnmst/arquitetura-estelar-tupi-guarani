@@ -13,6 +13,7 @@ CSV_FILE = "effemeridi.csv"
 LATITUDE = -15.263
 LONGITUDE = -39.145
 ALTITUDE = 0
+UTC_OFFSET = -3
 
 location = EarthLocation(
     lat=LATITUDE * u.deg,
@@ -61,8 +62,8 @@ for date, group_date in df.groupby("date"):
 
     iso_date = convert_to_iso(date)
 
-    # 18:00 del giorno
-    start_time = Time(iso_date + " 18:00:00")
+    # 18:00 ORA LOCALE = 21:00 UTC (prima: 18:00 UTC = 15:00 locali)
+    start_time = Time(iso_date + " 18:00:00") - UTC_OFFSET * u.hour
 
     # 12 ore → fino alle 06:00
     times = start_time + np.linspace(0, 12, 120) * u.hour

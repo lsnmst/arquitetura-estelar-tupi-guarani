@@ -7,10 +7,10 @@ export function generateStarBackgroundSVG(stars, width, height, raOffset = 0) {
     }
 
     function dmsToDeg(dms) {
-        const clean = dms.replace("−", "-");
-        const [d, m, s] = clean.split(":").map(Number);
-        const sign = d < 0 ? -1 : 1;
-        return d + sign * (m / 60 + s / 3600);
+        const clean = dms.trim().replace("−", "-");
+        const sign = clean.startsWith("-") ? -1 : 1;
+        const [d, m, s] = clean.replace(/^[+-]/, "").split(":").map(Number);
+        return sign * (d + m / 60 + s / 3600);
     }
 
     function hashString(str) {

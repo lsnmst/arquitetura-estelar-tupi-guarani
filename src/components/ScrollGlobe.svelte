@@ -5,6 +5,12 @@
     import { cubicOut } from "svelte/easing";
     import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
     // import FinestraSVG from './finestra.svg?component';
+    import {
+        raDecToAltAz,
+        altAzToXYZ,
+        siteTime,
+        formatSiteTime,
+    } from "../lib/astro.js";
 
     export let globeStart = 0;
 
@@ -20,42 +26,42 @@
             id: "pata",
             title: "Pata da Ema (Nhandu pysá)",
             month: "Março-Abril",
-            arch: "Entre março e abril, a constelação torna-se visível ao entardecer, surgindo progressivamente no quadrante Sudeste. Até cerca das 21h30–22h00 pode ser enquadrada por meio de janela vertical alta orientada a Sul ou Sudeste, permitindo acompanhar sua ascensão. Entre 22h00 e 1h00 atinge maior elevação, podendo ser observada através de pátio interno ou varanda aberta voltada a Sul, favorecendo um enquadramento mais amplo do céu austral.",
-            drawing: [1, 4, 5],
+            arch: "Entre março e abril, a constelação já está acima do horizonte ao anoitecer, no quadrante Sul-Sudeste (azimute 153–158°). No início de março ainda está baixa, a cerca de 10° às 19h00, e pode ser enquadrada por janela horizontal baixa orientada a Sul-Sudeste; no fim de abril, ao anoitecer, já se encontra a 30–40°. Atinge a maior elevação, 42–46° sobre o meridiano Sul, por volta da 1h30 no início de março, das 23h45 no fim de março e das 21h30 no fim de abril: nesse momento é mais adequada janela vertical alta, pátio interno ou varanda aberta voltada a Sul, favorecendo um enquadramento amplo do céu austral. Em seguida desloca-se para Sul-Sudoeste, permanecendo visível até o fim da noite.",
+            drawing: [3, 1, 4, 5],
         },
         {
             id: "colibri",
             title: "Colibrì (Mainamy)",
             month: "Março-Abril",
-            arch: "Nos meses de março e abril, a constelação surge no quadrante Leste–Sudeste ao anoitecer, tornando-se visível entre 19h00 e 21h30. Entre 22h00 e 0h00 aproxima-se do meridiano Sul, atingindo maior altura no céu e permitindo enquadramento através de varanda ou abertura orientada a Sul. Após 1h00 desloca-se progressivamente para Oeste–Sudoeste, iniciando sua descida em direção ao horizonte.",
-            drawing: [1, 2, 4],
+            arch: "Nos meses de março e abril, a constelação surge no quadrante Leste–Sudeste (azimute 108–116°). No início de março nasce por volta das 19h00 e pode ser enquadrada até cerca das 21h00 por janela horizontal baixa orientada a Leste–Sudeste; no fim de março já está a cerca de 15° ao anoitecer e, no fim de abril, a mais de 40°. Passa praticamente pelo zênite, a 81–88° de altura, por volta da 1h15 no início de março, das 23h20 no fim de março e das 21h20 no fim de abril: é a única destas constelações que pede uma abertura zenital ou um pátio interno descoberto. Depois desce em direção a Oeste–Sudoeste, onde se põe por volta das 5h30 no fim de março e das 3h45 no fim de abril.",
+            drawing: [3, 6, 5],
         },
         {
             id: "jabuti",
             title: "Jabuti (Zauxihu Ragapaw)",
             month: "Maio",
-            arch: "Em maio, a constelação surge no quadrante Nordeste ao anoitecer, tornando-se mais elevada entre 21h00 e 0h00. Pode ser enquadrada por janela vertical orientada a Nordeste ou por pátio interno que permita maior ângulo de visão zenital. Entre 0h00 e 3h00 desloca-se para Noroeste, sendo possível observá-la através de aberturas superiores ou varandas abertas voltadas a Norte.",
-            drawing: [1, 4, 5],
+            arch: "Em maio, a constelação surge no quadrante Leste-Nordeste (azimute 57–63°): nasce por volta das 19h00 no início do mês, das 18h10 em meados e das 17h10 no fim de maio, podendo ser enquadrada na subida por janela orientada a Leste-Nordeste. Atinge a maior elevação, 43–49° sobre o horizonte Norte, por volta da 0h30 no início de maio, das 23h35 em meados e das 22h35 no fim do mês; nesse momento são mais adequadas janela vertical alta ou varanda voltada a Norte, já que a constelação nunca se aproxima do zênite. Depois desloca-se para Noroeste, podendo ser observada por aberturas voltadas a Noroeste, e põe-se a Oeste-Noroeste perto do amanhecer em meados de maio e por volta das 4h00 no fim do mês.",
+            drawing: [1, 4, 2],
         },
         {
             id: "ema",
             title: "Ema (Guirá Nhandú)",
             month: "Maio-Junho",
-            arch: "Entre maio e junho, a constelação torna-se visível ao anoitecer no quadrante Sudeste, alcançando maior presença entre 20h00 e 23h30. Recomenda-se varanda profunda ou abertura vertical orientada a Sudeste, permitindo acompanhar sua extensão no céu austral. Quando próxima ao horizonte, entre 19h00 e 20h00, pode ser enquadrada por janela horizontal baixa voltada a Sudeste ou Sul, desde que o relevo local não ultrapasse a linha visual inferior. Entre 23h30 e 2h00 atinge posição mais elevada, sendo mais adequada a observação através de pátio interno amplo.",
-            drawing: [1, 4, 5, 3, 6],
+            arch: "Entre maio e junho, a constelação já está acima do horizonte ao anoitecer, no quadrante Sudeste. No início de maio ainda está baixa, a cerca de 15–25° entre 19h00 e 20h00, e pode ser enquadrada por janela horizontal baixa voltada a Sudeste, desde que o relevo local não ultrapasse a linha visual inferior; no fim de maio, nesse horário, já está a 30–40° e, no fim de junho, a mais de 50°. A cabeça (α e β Centauri) culmina a cerca de 44° sobre o meridiano Sul, enquanto a cauda, no Escorpião, sobe até quase 80°. O conjunto atinge a maior elevação por volta da 1h00 no início de maio, das 23h00 no fim de maio e das 21h00 no fim de junho: nesse momento recomenda-se pátio interno amplo ou varanda profunda voltada a Sul, permitindo acompanhar toda a sua extensão no céu austral. Depois desloca-se para Sudoeste, pondo-se perto do amanhecer em maio e por volta das 4h00 no fim de junho.",
+            drawing: [3, 4, 5],
         },
         {
             id: "homenvelho",
             title: "Homem Velho (Tuiváe)",
             month: "Dezembro",
-            arch: "Durante o mês de dezembro, a constelação surge no quadrante Leste entre 19h00 e 20h00, podendo ser enquadrada por janela horizontal baixa orientada a Leste, valorizando sua emergência no horizonte, desde que não haja obstrução topográfica significativa. Entre 21h00 e 2h00 atinge maior elevação, sendo mais adequada a janela vertical alta, pórtico ou pátio interno. A partir das 4h00, já em deslocamento para Oeste, volta a permitir enquadramento por abertura baixa voltada a Oeste.",
-            drawing: [1, 2, 3, 6],
+            arch: "Durante o mês de dezembro, a constelação surge no quadrante Leste (azimute 82–100°). No início do mês nasce por volta das 19h00 e sua emergência no horizonte pode ser valorizada por janela horizontal baixa orientada a Leste, desde que não haja obstrução topográfica significativa; em meados de dezembro, ao anoitecer, já está a cerca de 25° e, no fim do mês, a cerca de 40°. Atinge a maior elevação, entre 67° e 84° sobre o horizonte Norte, por volta da 0h45 no início de dezembro, das 23h50 em meados e das 22h45 no fim do mês: são mais adequadas janela vertical alta, pórtico ou pátio interno. Depois desloca-se para Oeste: no início do mês ainda está a cerca de 30° às 4h00 e pode ser enquadrada por abertura baixa voltada a Oeste, enquanto no fim de dezembro já se põe por volta desse horário.",
+            drawing: [3, 1, 4, 5],
         },
         {
             id: "pleiade",
             title: "Plêiades (Seichú)",
             month: "Novembro",
-            arch: "Em novembro, a constelação surge no quadrante Leste a partir das 19h30–20h00, tornando-se mais elevada entre 22h00 e 1h00. Pode ser enquadrada por janela vertical alta orientada a Leste ou por abertura zenital controlada, valorizando sua configuração compacta. Após 2h00 desloca-se para Oeste, sendo observável por pátio interno ou aberturas voltadas a Noroeste.",
+            arch: "Em novembro, a constelação surge no quadrante Leste-Nordeste (azimute 65°): nasce por volta das 19h00 no início do mês, das 18h15 em meados e das 17h15 no fim de novembro, quando ao anoitecer já está a cerca de 15°. Pode ser enquadrada na subida por janela vertical orientada a Leste-Nordeste, valorizando sua configuração compacta. Atinge a maior elevação, cerca de 50° sobre o horizonte Norte, por volta da 0h35 no início do mês, das 23h40 em meados e das 22h45 no fim de novembro; nesse momento é mais adequada janela vertical alta ou varanda voltada a Norte, já que o aglomerado não passa pelo zênite. Depois desloca-se para Noroeste, onde pode ser observado por pátio interno ou aberturas voltadas a Noroeste, pondo-se a Oeste-Noroeste antes do amanhecer a partir de meados do mês.",
             drawing: [1, 4, 5],
         },
     ];
@@ -67,63 +73,20 @@
     const infoX = tweened(100, { duration: 500, easing: cubicOut });
 
     /* ================= ASTROMETRIC ================= */
-    function raDecToAltAz(raHours, decDeg, latDeg, lonDeg, date) {
-        const toRad = (d) => (d * Math.PI) / 180;
-        const toDeg = (r) => (r * 180) / Math.PI;
-
-        const raDeg = raHours * 15;
-        const jd = date.getTime() / 86400000 + 2440587.5;
-        const d = jd - 2451545.0;
-        const gmst = 18.697374558 + 24.06570982441908 * d;
-        const gmstDeg = (gmst % 24) * 15;
-
-        let haDeg = gmstDeg + lonDeg - raDeg;
-        haDeg = (haDeg + 360) % 360;
-
-        const ha = toRad(haDeg);
-        const dec = toRad(decDeg);
-        const lat = toRad(latDeg);
-
-        const alt = Math.asin(
-            Math.sin(dec) * Math.sin(lat) +
-                Math.cos(dec) * Math.cos(lat) * Math.cos(ha),
-        );
-        const az = Math.atan2(
-            -Math.sin(ha),
-            Math.tan(dec) * Math.cos(lat) - Math.sin(lat) * Math.cos(ha),
-        );
-        return { alt: toDeg(alt), az: (toDeg(az) + 360) % 360 };
-    }
-
-    function altAzToXYZ(altDeg, azDeg, r) {
-        const alt = THREE.MathUtils.degToRad(altDeg);
-        const az = THREE.MathUtils.degToRad(azDeg);
-        return {
-            x: r * Math.cos(alt) * Math.sin(az),
-            y: r * Math.sin(alt),
-            z: -r * Math.cos(alt) * Math.cos(az),
-        };
-    }
-
-    function generateOrbit(star, baseDate) {
+    // 18:00 → 06:00 ora di Una, passo reale di 15 minuti
+    function generateOrbit(star, start) {
         const points = [];
-        for (let h = 18; h <= 30; h += 0.25) {
-            const d = new Date(baseDate);
-            d.setHours(h % 24);
-            if (h >= 24) d.setDate(d.getDate() + 1);
-            const { alt, az } = raDecToAltAz(
-                star.ra,
-                star.dec,
-                latitude,
-                longitude,
-                d,
-            );
+        const times = [];
+        for (let i = 0; i <= 48; i++) {
+            const t = new Date(start.getTime() + i * 15 * 60000);
+            const { alt, az } = raDecToAltAz(star.ra, star.dec, t);
             if (alt > 0) {
-                const pos = altAzToXYZ(alt, az, radius + 1);
-                points.push(new THREE.Vector3(pos.x, pos.y, pos.z));
+                const p = altAzToXYZ(alt, az, radius + 1);
+                points.push(new THREE.Vector3(p.x, p.y, p.z));
+                times.push(t);
             }
         }
-        return points;
+        return { points, times };
     }
 
     function createAltitudeCircles(radius, stepDeg = 5, segments = 64) {
@@ -216,7 +179,7 @@
         group.visible = false;
 
         stars.forEach((star, starIdx) => {
-            const points = generateOrbit(star, date);
+            const { points, times } = generateOrbit(star, date);
 
             const geometry = new THREE.BufferGeometry().setFromPoints(points);
             const material = new THREE.LineBasicMaterial({
@@ -251,7 +214,9 @@
                     ctx.textAlign = "center";
                     ctx.textBaseline = "middle";
                     ctx.fillText(
-                        idx === 0 ? "18:00" : "06:00",
+                        formatSiteTime(
+                            idx === 0 ? times[0] : times[times.length - 1],
+                        ),
                         canvas.width / 2,
                         canvas.height / 2,
                     );
@@ -399,99 +364,93 @@
         buildConstellation(
             "pata",
             [
-                { name: "α Cru", ra: 12.4433, dec: -63.0992 },
+                { name: "α Cru", ra: 12.4431, dec: -63.0992 },
                 { name: "β Cru", ra: 12.7953, dec: -59.6889 },
-                { name: "γ Cru", ra: 12.5195, dec: -57.1151 },
-                { name: "δ Cru", ra: 12.2524, dec: -58.7489 },
-                { name: "ε Cru", ra: 12.37, dec: -60.1 },
+                { name: "γ Cru", ra: 12.5194, dec: -57.115 },
+                { name: "δ Cru", ra: 12.2522, dec: -58.7489 },
             ],
             0x9ea7e5,
-            new Date("2026-04-01T18:00:00"),
+            siteTime(2026, 4, 1, 18),
         );
-
         buildConstellation(
             "colibri",
             [
-                { name: "γ Crv", ra: 12.2634, dec: -17.5419 },
-                { name: "α Crv", ra: 12.1402, dec: -24.7289 },
-                { name: "β Crv", ra: 12.5731, dec: -23.3968 },
-                { name: "δ Crv", ra: 12.4977, dec: -16.5154 },
-                { name: "ε Crv", ra: 12.1687, dec: -22.6198 },
+                { name: "γ Crv", ra: 12.2633, dec: -17.5417 },
+                { name: "α Crv", ra: 12.4433, dec: -24.7333 },
+                { name: "β Crv", ra: 12.5981, dec: -23.3964 },
+                { name: "δ Crv", ra: 12.4975, dec: -16.5153 },
+                { name: "ε Crv", ra: 12.1686, dec: -22.6197 },
             ],
             0x9ea7e5,
-            new Date("2026-03-25T18:00:00"),
+            siteTime(2026, 3, 25, 18),
         );
-
         buildConstellation(
             "jabuti",
             [
-                { name: "α CrB", ra: 15.5781, dec: 26.7147 },
-                { name: "β CrB", ra: 15.4638, dec: 29.1057 },
-                { name: "γ CrB", ra: 15.7124, dec: 26.2955 },
-                { name: "δ CrB", ra: 15.8266, dec: 26.0684 },
-                { name: "ε CrB", ra: 15.9598, dec: 26.8779 },
-                { name: "ι CrB", ra: 15.9468, dec: 29.6159 },
-                { name: "θ CrB", ra: 16.024, dec: 31.6031 },
+                { name: "α CrB", ra: 15.5781, dec: 26.7144 },
+                { name: "β CrB", ra: 15.4636, dec: 29.1056 },
+                { name: "γ CrB", ra: 15.7122, dec: 26.2956 },
+                { name: "δ CrB", ra: 15.8264, dec: 26.0683 },
+                { name: "ε CrB", ra: 15.9597, dec: 26.8778 },
+                { name: "ι CrB", ra: 16.0239, dec: 29.8508 },
+                { name: "θ CrB", ra: 15.5486, dec: 31.3589 },
             ],
             0x9ea7e5,
-            new Date("2026-05-15T18:00:00"),
+            siteTime(2026, 5, 15, 18),
         );
-
         buildConstellation(
             "ema",
             [
-                { name: "α Cen", ra: 14.6601, dec: -60.8339 },
-                { name: "β Cen", ra: 14.0637, dec: -60.373 },
-                { name: "α Mus", ra: 12.6197, dec: -69.1356 },
-                { name: "β Cir", ra: 15.2919, dec: -58.8012 },
-                { name: "β TrA", ra: 16.0056, dec: -63.7755 },
-                { name: "ε¹ Ara", ra: 16.977, dec: -60.6739 },
-                { name: "α Ara", ra: 17.5307, dec: -49.8761 },
-                { name: "θ Sco", ra: 17.6219, dec: -43.0054 },
-                { name: "γ Sco", ra: 17.7081, dec: -37.1038 },
-                { name: "α Sco", ra: 16.4901, dec: -26.432 },
-                { name: "δ Sco", ra: 16.0055, dec: -22.6217 },
-                { name: "ζ Lup", ra: 15.2048, dec: -52.0991 },
-                { name: "γ Lup", ra: 15.5857, dec: -41.1667 },
+                { name: "α Cen", ra: 14.6564, dec: -60.8303 },
+                { name: "β Cen", ra: 14.1008, dec: -60.2969 },
+                { name: "α Mus", ra: 12.6675, dec: -69.1108 },
+                { name: "β Cir", ra: 15.3247, dec: -58.69 },
+                { name: "β TrA", ra: 15.9514, dec: -63.3075 },
+                { name: "ε¹ Ara", ra: 17.0189, dec: -53.0181 },
+                { name: "α Ara", ra: 17.5544, dec: -49.7308 },
+                { name: "θ Sco", ra: 17.6453, dec: -42.8517 },
+                { name: "γ Sco", ra: 16.0972, dec: -22.4928 },
+                { name: "α Sco", ra: 16.5144, dec: -26.2961 },
+                { name: "δ Sco", ra: 16.03, dec: -22.4939 },
+                { name: "ζ Lup", ra: 15.2356, dec: -51.9897 },
+                { name: "γ Lup", ra: 15.635, dec: -41.0639 },
             ],
             0x9ea7e5,
-            new Date("2026-06-01T18:00:00"),
+            siteTime(2026, 6, 1, 18),
         );
-
         buildConstellation(
             "homenvelho",
             [
-                { name: "α Ori", ra: 5.9195, dec: 7.4071 }, // Betelgeuse
-                { name: "γ Ori", ra: 5.4189, dec: 6.3497 },
-                { name: "β Ori", ra: 5.2423, dec: -8.2016 }, // Rigel
-                { name: "δ Ori", ra: 5.5334, dec: -0.2991 },
-                { name: "ε Ori", ra: 5.6036, dec: -1.2019 },
-                { name: "ζ Ori", ra: 5.6793, dec: -1.9426 },
-                { name: "κ Ori", ra: 5.7959, dec: -9.6696 },
-                { name: "π³ Ori", ra: 4.8307, dec: 6.9613 },
-                { name: "π⁵ Ori", ra: 4.9042, dec: 2.4407 },
-                { name: "15 Ori", ra: 5.1321, dec: -9.6696 },
-                { name: "β Eri", ra: 5.1308, dec: -5.0864 }, // Cursa
-                { name: "α Tau", ra: 4.5987, dec: 16.5093 }, // Aldebaran
-                { name: "M45", ra: 3.7923, dec: 24.1051 }, // Pleiadi
+                { name: "α Ori", ra: 5.9194, dec: 7.4069 },
+                { name: "γ Ori", ra: 5.4186, dec: 6.3494 },
+                { name: "β Ori", ra: 5.2422, dec: -8.2014 },
+                { name: "δ Ori", ra: 5.5333, dec: -0.2989 },
+                { name: "ε Ori", ra: 5.6033, dec: -1.2017 },
+                { name: "ζ Ori", ra: 5.6792, dec: -1.9425 },
+                { name: "κ Ori", ra: 5.7958, dec: -9.6694 },
+                { name: "π³ Ori", ra: 4.8306, dec: 6.9611 },
+                { name: "π⁵ Ori", ra: 4.9042, dec: 7.7789 },
+                { name: "15 Ori", ra: 5.1889, dec: 2.4167 },
+                { name: "β Eri", ra: 5.1306, dec: -5.0864 },
+                { name: "α Tau", ra: 4.5986, dec: 16.5092 },
+                { name: "M45", ra: 3.7833, dec: 24.1167 },
             ],
             0x9ea7e5,
-            new Date("2026-12-15T18:00:00"),
+            siteTime(2026, 12, 15, 18),
         );
-
         buildConstellation(
             "pleiade",
             [
-                { name: "16 Tau", ra: 3.7405, dec: 24.1133 },
-                { name: "17 Tau", ra: 3.7433, dec: 24.1051 },
-                { name: "19 Tau", ra: 3.7535, dec: 24.4673 },
-                { name: "20 Tau", ra: 3.7638, dec: 24.3678 },
-                { name: "21 Tau", ra: 3.7721, dec: 24.1352 },
-                { name: "23 Tau", ra: 3.7794, dec: 23.9483 },
-                { name: "25 Tau", ra: 3.7904, dec: 24.1051 },
+                { name: "16 Tau", ra: 3.7467, dec: 24.2889 },
+                { name: "17 Tau", ra: 3.7478, dec: 24.1128 },
+                { name: "19 Tau", ra: 3.7533, dec: 24.4669 },
+                { name: "20 Tau", ra: 3.7636, dec: 24.3672 },
+                { name: "21 Tau", ra: 3.765, dec: 24.5542 },
+                { name: "23 Tau", ra: 3.7719, dec: 23.9478 },
+                { name: "25 Tau", ra: 3.7914, dec: 24.1047 },
             ],
             0x9ea7e5,
-            new Date("2026-11-15T18:00:00"),
+            siteTime(2026, 11, 15, 18),
         );
 
         updateConstellation(); // importante: mostra subito la prima costellazione

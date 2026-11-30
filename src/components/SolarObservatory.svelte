@@ -1,22 +1,26 @@
 <script>
     import { onMount } from "svelte";
     import * as THREE from "three";
+    import { riseAzimuth, SITE } from "../lib/astro.js";
 
     let container;
     let scene, camera, renderer;
     let gnomon, sunLight, sunMesh;
     const RADIUS = 25;
 
+    const latitude = SITE.lat; // -15.263
+    const longitude = SITE.lon; // -39.145
+
     const solstices = [
         {
-            name: "Solstizio Estate",
+            name: "Solstício de inverno (21/06)",
             month: 5,
             day: 21,
             light: null,
             color: 0xffffff,
         },
         {
-            name: "Solstizio Inverno",
+            name: "Solstício de verão (21/12)",
             month: 11,
             day: 21,
             light: null,
@@ -26,14 +30,13 @@
     let currentDayIndex = 0;
     let currentHour = 6;
 
-    const latitude = -15.263;
-    const longitude = -39.145;
-
+    const azV = (riseAzimuth(-23.44, -0.8333) * Math.PI) / 180; // verão ≈ 114.6°
+    const azI = (riseAzimuth(23.44, -0.8333) * Math.PI) / 180; // inverno ≈ 65.9°
     const seasonalPoints = [
-        { name: "NSV", az: Math.PI / 2 - 0.4, color: 0x9ea7e5 },
-        { name: "PSV", az: -Math.PI / 2 + 0.4, color: 0x9ea7e5 },
-        { name: "NSI", az: Math.PI / 2 + 0.4, color: 0x9ea7e5 },
-        { name: "PSI", az: -Math.PI / 2 - 0.4, color: 0x9ea7e5 },
+        { name: "NSV", az: azV, color: 0x9ea7e5 },
+        { name: "PSV", az: -azV, color: 0x9ea7e5 },
+        { name: "NSI", az: azI, color: 0x9ea7e5 },
+        { name: "PSI", az: -azI, color: 0x9ea7e5 },
     ];
 
     function initScene() {
@@ -149,7 +152,7 @@
 
         axes.forEach((a) => {
             const x = RADIUS * Math.sin(a.az);
-            const z = RADIUS * Math.cos(a.az);
+            const z = -RADIUS * Math.cos(a.az);
             const geom = new THREE.BufferGeometry().setFromPoints([
                 new THREE.Vector3(0, 0.1, 0),
                 new THREE.Vector3(x, 0.1, z),
@@ -169,7 +172,7 @@
 
         axes.forEach((a) => {
             const x = (RADIUS + 2) * Math.sin(a.az);
-            const z = (RADIUS + 2) * Math.cos(a.az);
+            const z = -(RADIUS + 2) * Math.cos(a.az);
             const label = createLabel(a.name, "#9ea7e5");
             label.position.set(x, 0.2, z);
             scene.add(label);
@@ -179,7 +182,7 @@
     function drawSeasonalPoints() {
         seasonalPoints.forEach((p) => {
             const x = RADIUS * Math.sin(p.az);
-            const z = RADIUS * Math.cos(p.az);
+            const z = -RADIUS * Math.cos(p.az);
 
             const marker = new THREE.Mesh(
                 new THREE.SphereGeometry(0.1, 16, 16),
@@ -247,8 +250,11 @@
         const deg2rad = Math.PI / 180;
         const latRad = latitude * deg2rad;
 
+        const n = Math.round(
+            (Date.UTC(2026, month, day) - Date.UTC(2026, 0, 0)) / 86400000,
+        );
         const decl =
-            23.44 * Math.sin((2 * Math.PI * (284 + day)) / 365) * deg2rad;
+            23.44 * Math.sin((2 * Math.PI * (284 + n)) / 365) * deg2rad;
 
         const H = ((hour - 12) / 12) * Math.PI;
 
@@ -265,7 +271,7 @@
         const r = 50;
         const x = r * Math.cos(altitude) * Math.sin(azimuth);
         const y = r * Math.sin(altitude);
-        const z = r * Math.cos(altitude) * Math.cos(azimuth);
+        const z = -r * Math.cos(altitude) * Math.cos(azimuth);
 
         return { x, y, z };
     }
